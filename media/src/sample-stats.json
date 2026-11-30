@@ -1,0 +1,20 @@
+{
+  "version": 1, "year": 2026, "generatedAt": "2026-12-01", "since": "2026-01-05", "until": "2026-12-01",
+  "daysActive": 214, "daysInRange": 331, "prompts": 6120,
+  "tokens": { "total": 12400000000, "input": 2100000, "output": 88000000, "cacheWrite": 610000000, "cacheRead": 11700000000, "warAndPeace": 113 },
+  "sessions": { "count": 942, "hours": 486, "longestHours": 9.5 },
+  "multitasking": { "maxConcurrent": 7, "date": "2026-10-14" },
+  "models": { "share": [ { "name": "Opus 5.5", "pct": 61 }, { "name": "Sonnet 5.5", "pct": 24 }, { "name": "Fable 5.2", "pct": 9 }, { "name": "Haiku 5.5", "pct": 6 } ],
+              "timeline": [ { "month": "2026-01", "model": "Opus 4.8" }, { "month": "2026-10", "model": "Opus 5.5" } ] },
+  "team": { "subagents": 1288, "topAgentType": "Explore", "maxAgentsInSession": 41, "workflows": 12 },
+  "tools": [ { "name": "Bash", "count": 48210 }, { "name": "Read", "count": 30115 }, { "name": "Edit", "count": 19870 } ],
+  "skill": { "name": "code-review", "custom": false, "runs": 186 },
+  "rhythm": { "peakHour": 10, "peakWeekday": "Tuesday", "latest": "01:12",
+              "hours": [12, 6, 2, 0, 0, 0, 4, 30, 160, 410, 520, 470, 300, 380, 440, 410, 360, 300, 190, 150, 170, 140, 90, 40] },
+  "streak": { "days": 23, "endedOn": "2026-09-30" },
+  "escape": { "interrupts": 388, "clears": 241, "compacts": 97 },
+  "builderType": "The Orchestrator",
+  "price": { "usd": 6420, "unpricedTokens": 0, "pricesCheckedOn": "2026-11-30" },
+  "forecast": { "nextYear": 2027, "tokens": 19800000000 },
+  "monthlyTokens": []
+}

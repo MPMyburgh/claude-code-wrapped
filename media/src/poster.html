@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Banner (1600x520, --title 110px, --stack-right 120px) and social preview (1280x640, the defaults). To render: put this file as index.html in a folder with a copy of skills/claude-code-wrapped/video/assets, set the --w/--h/--title/--stack-right values and data-width/data-height, then run `npx hyperframes@0.10.2 snapshot --no-end --at 0`. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Wrapped Grotesk"; src: url("assets/fonts/SpaceGrotesk.ttf") format("truetype"); font-weight: 300 700; }
+      :root { --w: 1280px; --h: 640px; --title: 104px; --stack-right: 64px; --ink: #141210; --cream: #f6f0e6; --coral: #ff5b37; --sun: #ffc94a; --mint: #35d49a; --lilac: #b9a2ff; --sky: #59c3f0; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: var(--w); height: var(--h); overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: var(--w); height: var(--h); overflow: hidden; font-family: "Wrapped Grotesk", sans-serif; color: var(--cream); }
+      .blob { position: absolute; border-radius: 50%; }
+      .b1 { width: 560px; height: 560px; background: var(--coral); right: -170px; top: -250px; }
+      .b2 { width: 320px; height: 320px; background: var(--sky); right: -110px; bottom: -170px; }
+      .copy { position: absolute; left: 72px; top: 50%; transform: translateY(-50%); width: 640px; }
+      .kicker { font-size: 22px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sun); }
+      h1 { margin-top: 18px; font-size: var(--title); line-height: 0.9; font-weight: 700; letter-spacing: -0.045em; }
+      .sub { margin-top: 24px; font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; max-width: 560px; }
+      .url { margin-top: 22px; font-size: 20px; font-weight: 600; white-space: nowrap; color: rgba(246, 240, 230, 0.75); }
+      .url b { color: var(--coral); font-weight: 700; }
+      .stack { position: absolute; right: var(--stack-right); top: 50%; width: 490px; height: 480px; transform: translateY(-50%); }
+      .card { position: absolute; width: 228px; height: 228px; border-radius: 26px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+      .card .k { font-size: 15px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+      .card .v { font-size: 74px; font-weight: 700; letter-spacing: -0.05em; line-height: 0.9; }
+      .card .v.s { font-size: 33px; letter-spacing: -0.03em; line-height: 1; }
+      .card .l { font-size: 19px; font-weight: 600; }
+      .c1 { background: var(--coral); left: 0; top: 6px; transform: rotate(-8deg); }
+      .c2 { background: var(--sun); left: 250px; top: -6px; transform: rotate(5deg); }
+      .c3 { background: var(--lilac); left: 14px; top: 250px; transform: rotate(4deg); }
+      .c4 { background: var(--mint); left: 262px; top: 244px; transform: rotate(-4deg); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1280" data-height="640">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="copy">
+        <div class="kicker">A fan-made concept</div>
+        <h1>Claude Code<br>Wrapped</h1>
+        <div class="sub">Your year in Claude Code, as a 60&#8209;second video for X.</div>
+        <div class="url">Point Claude at <b>github.com/MPMyburgh/claude-code-wrapped</b></div>
+      </div>
+      <div class="stack">
+        <div class="card c1"><span class="k">Tokens</span><span class="v">12.4B</span><span class="l">through Claude</span></div>
+        <div class="card c2"><span class="k">Multitasking</span><span class="v">7</span><span class="l">Claudes at once</span></div>
+        <div class="card c3"><span class="k">Builder type</span><span class="v s">The<br>Orchestrator</span><span class="l">You run a team</span></div>
+        <div class="card c4"><span class="k">Peak hour</span><span class="v">10:00</span><span class="l">on Tuesdays</span></div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

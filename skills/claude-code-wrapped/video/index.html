@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" data-resolution="square">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="config.js"></script>
+    <script src="data/stats.js"></script>
+    <style>
+      @font-face {
+        font-family: "Wrapped Grotesk";
+        src: url("assets/fonts/SpaceGrotesk.ttf") format("truetype");
+        font-weight: 300 700;
+      }
+      :root {
+        --ink: #141210;
+        --cream: #f6f0e6;
+        --coral: #ff5b37;
+        --sun: #ffc94a;
+        --mint: #35d49a;
+        --lilac: #b9a2ff;
+        --sky: #59c3f0;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1080px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 1080px; height: 1080px; font-family: "Wrapped Grotesk", sans-serif; }
+      .card {
+        position: absolute; inset: 0; overflow: hidden;
+        background: var(--bg); color: var(--fg);
+        display: flex; flex-direction: column; justify-content: center;
+        padding: 0 96px;
+      }
+      .deco { position: absolute; border-radius: 50%; background: var(--accent); pointer-events: none; }
+      .deco.circle { width: 720px; height: 720px; right: -260px; top: -260px; }
+      .deco.low { width: 560px; height: 560px; left: -220px; bottom: -330px; }
+      .deco.ring { width: 620px; height: 620px; right: -290px; bottom: -340px; background: transparent; border: 64px solid var(--accent); }
+      .kicker {
+        position: absolute; top: 88px; left: 96px;
+        font-size: 30px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+      }
+      .big { position: relative; font-weight: 700; line-height: 0.92; letter-spacing: -0.045em; white-space: nowrap; }
+      .sub { position: relative; margin-top: 34px; font-size: 52px; font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; max-width: 880px; }
+      .small { position: relative; margin-top: 30px; font-size: 34px; font-weight: 500; line-height: 1.25; max-width: 860px; opacity: 0.82; }
+      .sub b, .small b { font-weight: 700; }
+      .foot {
+        position: absolute; left: 96px; right: 96px; bottom: 72px;
+        display: flex; justify-content: space-between;
+        font-size: 28px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75;
+      }
+      .rows { position: relative; margin-top: 40px; display: flex; flex-direction: column; gap: 18px; }
+      .row { display: flex; align-items: center; gap: 22px; font-size: 36px; font-weight: 600; }
+      .row .label { width: 250px; }
+      .row .bar { height: 40px; border-radius: 20px; background: var(--fg); transform-origin: left center; }
+      .row .val { font-weight: 500; opacity: 0.85; }
+      .rank { display: flex; align-items: baseline; gap: 22px; font-size: 40px; font-weight: 600; }
+      .rank .n { width: 70px; opacity: 0.6; }
+      .rank .what { flex: 1; }
+      .hist { position: relative; margin-top: 44px; height: 200px; display: flex; align-items: flex-end; gap: 8px; }
+      .hist i { display: block; flex: 1; border-radius: 6px 6px 0 0; background: var(--fg); opacity: 0.35; transform-origin: bottom center; }
+      .hist i.peak { background: var(--accent); opacity: 1; }
+      .hist-axis { position: relative; margin-top: 12px; display: flex; justify-content: space-between; font-size: 28px; font-weight: 600; opacity: 0.7; }
+      .share-title { position: absolute; top: 84px; left: 72px; font-size: 34px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+      .tiles { position: absolute; top: 150px; left: 72px; right: 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .tile { background: var(--ink); color: var(--cream); border-radius: 28px; padding: 24px 32px; height: 160px; display: flex; flex-direction: column; justify-content: space-between; }
+      .tile .t { font-size: 28px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+      .tile .v { font-size: 64px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
+      .tile:nth-child(1) .v { color: var(--coral); }
+      .tile:nth-child(2) .v { color: var(--sun); }
+      .tile:nth-child(3) .v { color: var(--mint); }
+      .tile:nth-child(4) .v { color: var(--lilac); }
+      .tile:nth-child(5) .v { color: var(--sky); }
+      .tile:nth-child(6) .v { color: var(--cream); }
+      .cta { position: absolute; left: 72px; right: 72px; top: 740px; font-weight: 700; letter-spacing: -0.01em; }
+      .cta .make { font-size: 52px; letter-spacing: -0.03em; }
+      .cta .make span, .cta .tag { color: #c8401f; }
+      .cta .url { margin-top: 10px; font-size: 32px; white-space: nowrap; }
+      .cta .tag { margin-top: 6px; font-size: 32px; }
+      .credit { position: absolute; left: 72px; right: 72px; bottom: 52px; font-size: 28px; font-weight: 500; opacity: 0.7; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="61.44" data-width="1080" data-height="1080">
+      <audio id="music" src="assets/music/catchy.m4a" data-start="0" data-duration="61.44" data-volume="1"></audio>
+
+      <section id="c-intro" class="clip card" data-start="0" data-duration="4.24" style="--bg: var(--ink); --fg: var(--cream); --accent: var(--coral); z-index: 1">
+        <div data-layout-allow-overflow class="deco circle"></div>
+        <div class="kicker">Claude Code Wrapped</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Your year in code</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-tokens" class="clip card" data-start="3.84" data-duration="4.24" style="--bg: var(--coral); --fg: var(--ink); --accent: var(--sun); z-index: 2">
+        <div data-layout-allow-overflow class="deco ring"></div>
+        <div class="kicker">Tokens</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-sessions" class="clip card" data-start="7.68" data-duration="4.24" style="--bg: var(--sun); --fg: var(--ink); --accent: var(--coral); z-index: 3">
+        <div data-layout-allow-overflow class="deco circle"></div>
+        <div class="kicker">Sessions</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-multi" class="clip card" data-start="11.52" data-duration="4.24" style="--bg: var(--mint); --fg: var(--ink); --accent: var(--sky); z-index: 4">
+        <div data-layout-allow-overflow class="deco low"></div>
+        <div class="kicker">Multitasking</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-model" class="clip card" data-start="15.36" data-duration="4.24" style="--bg: var(--lilac); --fg: var(--ink); --accent: var(--cream); z-index: 5">
+        <div data-layout-allow-overflow class="deco ring"></div>
+        <div class="kicker">Favourite model</div>
+        <div class="big"></div>
+        <div class="rows"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-team" class="clip card" data-start="19.2" data-duration="4.24" style="--bg: var(--ink); --fg: var(--cream); --accent: var(--mint); z-index: 6">
+        <div data-layout-allow-overflow class="deco circle"></div>
+        <div class="kicker">The team</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-tools" class="clip card" data-start="23.04" data-duration="4.24" style="--bg: var(--sky); --fg: var(--ink); --accent: var(--sun); z-index: 7">
+        <div data-layout-allow-overflow class="deco low"></div>
+        <div class="kicker">Top tools</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="rows"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-skill" class="clip card" data-start="26.88" data-duration="4.24" style="--bg: var(--cream); --fg: var(--ink); --accent: var(--coral); z-index: 8">
+        <div data-layout-allow-overflow class="deco circle"></div>
+        <div class="kicker">Top skill</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-hour" class="clip card" data-start="30.72" data-duration="4.24" style="--bg: var(--ink); --fg: var(--cream); --accent: var(--sun); z-index: 9">
+        <div class="kicker">Peak hour</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="hist"></div>
+        <div class="hist-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-streak" class="clip card" data-start="34.56" data-duration="4.24" style="--bg: var(--coral); --fg: var(--ink); --accent: var(--lilac); z-index: 10">
+        <div data-layout-allow-overflow class="deco low"></div>
+        <div class="kicker">Streak</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-escape" class="clip card" data-start="38.4" data-duration="4.24" style="--bg: var(--sun); --fg: var(--ink); --accent: var(--mint); z-index: 11">
+        <div data-layout-allow-overflow class="deco ring"></div>
+        <div class="kicker">Escape hatch</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-type" class="clip card" data-start="42.24" data-duration="4.24" style="--bg: var(--lilac); --fg: var(--ink); --accent: var(--coral); z-index: 12">
+        <div data-layout-allow-overflow class="deco circle"></div>
+        <div class="kicker">Your builder type</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-price" class="clip card" data-start="46.08" data-duration="4.24" style="--bg: var(--mint); --fg: var(--ink); --accent: var(--sun); z-index: 13">
+        <div data-layout-allow-overflow class="deco low"></div>
+        <div class="kicker">The price tag</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-forecast" class="clip card" data-start="49.92" data-duration="4.24" style="--bg: var(--ink); --fg: var(--cream); --accent: var(--sky); z-index: 14">
+        <div data-layout-allow-overflow class="deco ring"></div>
+        <div class="kicker">Forecast</div>
+        <div class="big"></div>
+        <div class="sub"></div>
+        <div class="small"></div>
+        <div class="foot"><span>Claude Code Wrapped</span><span class="idx"></span></div>
+      </section>
+
+      <section id="c-share" class="clip card" data-start="53.76" data-duration="7.68" style="--bg: var(--cream); --fg: var(--ink); --accent: var(--coral); z-index: 15">
+        <div class="share-title"></div>
+        <div class="tiles"></div>
+        <div class="cta"></div>
+        <div class="credit"></div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        const S = window.WRAPPED;
+        const C = window.WRAPPED_CONFIG;
+        const BEAT = 60 / 125;
+        const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const BUILDER = {
+          "The Orchestrator": "You don't code alone. You run a team of agents.",
+          "The Multitasker": "Why run one Claude when you can run a fleet?",
+          "The Night Owl": "Your best ideas show up after dark.",
+          "The Marathoner": "Long sessions. Deep focus. No tapping out.",
+          "The Daily Driver": "Claude Code is part of your daily routine.",
+        };
+        const TOOL_WORDS = {
+          Bash: "shell commands", Read: "file reads", Edit: "file edits", MultiEdit: "file edits", Write: "files written",
+          Grep: "code searches", Glob: "file searches", WebSearch: "web searches", WebFetch: "web pages read",
+          Agent: "agents launched", "MCP tools": "MCP tool calls", Skill: "skill runs", TodoWrite: "to-do updates",
+          ToolSearch: "tool lookups", AskUserQuestion: "questions asked", Workflow: "workflows run",
+        };
+
+        const int = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        const compact = (n) => {
+          const f = (v, u) => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + u;
+          if (n >= 1e12) return f(n / 1e12, "T");
+          if (n >= 1e9) return f(n / 1e9, "B");
+          if (n >= 1e6) return f(n / 1e6, "M");
+          if (n >= 1e5) return f(n / 1e3, "K");
+          return int(n);
+        };
+        const date = (s) => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
+        const pl = (n, one, many) => (Math.round(n) === 1 ? one : many);
+        const hh = (h) => String(h).padStart(2, "0") + ":00";
+        const toolWord = (n) => TOOL_WORDS[n] || `${n} calls`;
+        const $ = (card, sel) => document.getElementById(card).querySelector(sel);
+
+        const cards = [...document.querySelectorAll("section.card")];
+        cards.forEach((c, i) => { const idx = c.querySelector(".idx"); if (idx) idx.textContent = `${String(i + 1).padStart(2, "0")} / ${cards.length}`; });
+
+        function fit(el, text, max, width) {
+          const longest = Math.max(...text.split("\n").map((l) => l.length));
+          el.style.fontSize = Math.min(max, Math.floor(width / (longest * 0.6))) + "px";
+        }
+        function bigNumber(card, value, fmt, prefix = "") {
+          const el = $(card, ".big");
+          const finalText = prefix + fmt(value);
+          fit(el, finalText, 250, 880);
+          el.innerHTML = `${prefix}<span class="num"></span>`;
+          el.querySelector(".num").textContent = fmt(value);
+          return { el: el.querySelector(".num"), value, fmt };
+        }
+        function bigText(card, text, max = 230) {
+          const el = $(card, ".big");
+          fit(el, text, max, 880);
+          el.innerHTML = text.split("\n").map((l) => l.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("<br>");
+        }
+        const set = (card, sel, html) => { const el = $(card, sel); if (el) el.innerHTML = html || ""; };
+
+        const counters = {};
+
+        bigText("c-intro", String(S.year), 330);
+        set("c-intro", ".sub", `You showed up on <b>${int(S.daysActive)}</b> ${pl(S.daysActive, "day", "days")}.`);
+        set("c-intro", ".small", S.since > `${S.year}-01-07` ? `Counting from ${date(S.since)}.` : "");
+
+        counters["c-tokens"] = bigNumber("c-tokens", S.tokens.total, compact);
+        set("c-tokens", ".sub", "tokens went through Claude this year.");
+        const pages = Math.max(1, Math.round(S.tokens.output / 640));
+        const wp = S.tokens.warAndPeace >= 1
+          ? `<b>${int(S.tokens.warAndPeace)}</b> ${pl(S.tokens.warAndPeace, "copy", "copies")} of War and Peace`
+          : `<b>${int(pages)}</b> ${pl(pages, "page", "pages")} of War and Peace`;
+        set("c-tokens", ".small", S.tokens.output > 0 ? `Claude wrote <b>${compact(S.tokens.output)}</b> of them. That's ${wp}.` : "");
+
+        counters["c-sessions"] = bigNumber("c-sessions", S.sessions.count, int);
+        set("c-sessions", ".sub", S.sessions.hours >= 1 ? `${pl(S.sessions.count, "session", "sessions")}. <b>${int(S.sessions.hours)}</b> ${pl(S.sessions.hours, "hour", "hours")} of building together.` : `${pl(S.sessions.count, "session", "sessions")}. Short and sharp.`);
+        set("c-sessions", ".small", S.sessions.longestHours >= 0.1 ? `Longest session: <b>${S.sessions.longestHours}</b> ${S.sessions.longestHours === 1 ? "hour" : "hours"}.` : "");
+
+        counters["c-multi"] = bigNumber("c-multi", S.multitasking.maxConcurrent, int);
+        set("c-multi", ".sub", S.multitasking.maxConcurrent > 1 ? "Claudes running at the same time." : "Claude at a time. Pure focus.");
+        set("c-multi", ".small", S.multitasking.date ? `Personal best: ${date(S.multitasking.date)}.` : "");
+
+        const share = S.models.share;
+        bigText("c-model", share.length ? share[0].name : "Claude", 200);
+        set("c-model", ".rows", share.map((m) => `<div class="row"><span class="label">${m.name}</span><span class="bar" style="width:${Math.max(12, m.pct * 4.6)}px"></span><span class="val">${m.pct}%</span></div>`).join(""));
+        const tl0 = S.models.timeline;
+        if (tl0.length >= 2) {
+          const a = tl0[tl0.length - 2], b = tl0[tl0.length - 1];
+          set("c-model", ".small", `You moved from <b>${a.model}</b> to <b>${b.model}</b> in ${MONTHS_LONG[Number(b.month.slice(5)) - 1]}.`);
+        } else if (share.length) {
+          set("c-model", ".small", `<b>${share[0].pct}%</b> of everything Claude wrote for you.`);
+        }
+
+        counters["c-team"] = bigNumber("c-team", S.team.subagents, int);
+        set("c-team", ".sub", S.team.subagents ? `${pl(S.team.subagents, "subagent", "subagents")} did work for you.` : "subagents. You did it all yourself.");
+        const fav = S.team.topAgentType === "custom" ? "one you built yourself" : S.team.topAgentType;
+        const teamBits = [];
+        if (fav) teamBits.push(`Favourite: <b>${fav}</b>.`);
+        if (S.team.maxAgentsInSession > 1) teamBits.push(`Most in one session: <b>${int(S.team.maxAgentsInSession)}</b>.`);
+        if (S.team.workflows) teamBits.push(`Workflows run: <b>${int(S.team.workflows)}</b>.`);
+        set("c-team", ".small", teamBits.join(" "));
+
+        const tools = S.tools;
+        if (tools.length) {
+          counters["c-tools"] = bigNumber("c-tools", tools[0].count, int);
+          set("c-tools", ".sub", toolWord(tools[0].name) + ". Your go-to tool.");
+          set("c-tools", ".rows", tools.slice(1).map((t, i) => `<div class="rank"><span class="n">#${i + 2}</span><span class="what">${toolWord(t.name)}</span><span>${int(t.count)}</span></div>`).join(""));
+        } else {
+          bigText("c-tools", "0");
+          set("c-tools", ".sub", "tool calls. Claude just talked this year.");
+        }
+
+        if (S.skill && S.skill.custom) {
+          counters["c-skill"] = bigNumber("c-skill", S.skill.runs, int);
+          set("c-skill", ".sub", `${pl(S.skill.runs, "run", "runs")} of a skill you wrote yourself.`);
+          set("c-skill", ".small", "Homemade tools hit different.");
+        } else if (S.skill) {
+          bigText("c-skill", "/" + S.skill.name, 200);
+          set("c-skill", ".sub", `<b>${int(S.skill.runs)}</b> ${pl(S.skill.runs, "run", "runs")}. Your most-used skill.`);
+        } else {
+          bigText("c-skill", "0");
+          set("c-skill", ".sub", "skills run. Plenty of room in " + (S.year + 1) + ".");
+        }
+
+        bigText("c-hour", hh(S.rhythm.peakHour), 250);
+        set("c-hour", ".sub", `is your power hour. <b>${S.rhythm.peakWeekday}s</b> hit hardest.`);
+        const maxH = Math.max(1, ...S.rhythm.hours);
+        set("c-hour", ".hist", S.rhythm.hours.map((v, h) => `<i class="${h === S.rhythm.peakHour ? "peak" : ""}" style="height:${Math.max(4, Math.round((v / maxH) * 200))}px"></i>`).join(""));
+        set("c-hour", ".small", S.rhythm.latest ? `Latest prompt of the night: <b>${S.rhythm.latest}</b>.` : "");
+
+        counters["c-streak"] = bigNumber("c-streak", S.streak.days, int);
+        set("c-streak", ".sub", S.streak.days === 1 ? "day in a row with Claude." : "days in a row with Claude.");
+        set("c-streak", ".small", S.streak.endedOn ? `Your longest run, up to ${date(S.streak.endedOn)}.` : "");
+
+        counters["c-escape"] = bigNumber("c-escape", S.escape.interrupts, int);
+        set("c-escape", ".sub", `${pl(S.escape.interrupts, "time", "times")} you stopped Claude mid-run.`);
+        set("c-escape", ".small", `Plus <b>${int(S.escape.clears)}</b> ${pl(S.escape.clears, "/clear", "/clears")} and <b>${int(S.escape.compacts)}</b> ${pl(S.escape.compacts, "compaction", "compactions")}.`);
+
+        bigText("c-type", S.builderType.replace(/^The /, "The\n"), 200);
+        set("c-type", ".sub", BUILDER[S.builderType] || "");
+
+        if (S.price.usd >= 1) counters["c-price"] = bigNumber("c-price", S.price.usd, int, "$");
+        else bigText("c-price", "<$1", 250);
+        set("c-price", ".sub", "is what your year would cost at API prices.");
+        set("c-price", ".small", "An estimate at list prices. Plans cost less.");
+
+        counters["c-forecast"] = bigNumber("c-forecast", S.forecast.tokens, compact);
+        set("c-forecast", ".sub", `tokens in ${S.forecast.nextYear}, at your current pace.`);
+        set("c-forecast", ".small", "Based on your last 30 days.");
+
+        set("c-share", ".share-title", `My ${S.year} in Claude Code`);
+        const tiles = [
+          ["Tokens", compact(S.tokens.total)],
+          ["Days active", int(S.daysActive)],
+          ["Claudes at once", int(S.multitasking.maxConcurrent)],
+          ["Favourite model", share.length ? share[0].name : "Claude"],
+          ["Subagents", int(S.team.subagents)],
+          ["Builder type", S.builderType.replace(/^The /, "")],
+        ];
+        set("c-share", ".tiles", tiles.map(([t, v]) => `<div class="tile"><span class="t">${t}</span><span class="v">${v}</span></div>`).join(""));
+        set("c-share", ".cta", `<div class="make">Make yours <span>&rarr;</span></div><div class="url">${C.repoUrl}</div><div class="tag">${C.hashtag}</div>`);
+        set("c-share", ".credit", C.musicCredit);
+
+        const tl = gsap.timeline({ paused: true });
+        const start = (c) => parseFloat(c.dataset.start);
+
+        cards.forEach((c, i) => {
+          const t0 = start(c);
+          const id = c.id;
+          const next = cards[i + 1];
+          const end = next ? start(next) : 61.44;
+          const deco = c.querySelector(".deco");
+
+          if (i > 0) {
+            tl.fromTo(c, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.38, ease: "power3.inOut" }, t0);
+          }
+          if (deco) {
+            for (let t = t0; t < end - 0.01; t += BEAT) {
+              tl.fromTo(deco, { scale: 1.07 }, { scale: 1, duration: BEAT * 0.9, ease: "power2.out", immediateRender: false }, t);
+            }
+          }
+          if (id === "c-share") {
+            tl.fromTo(c.querySelector(".share-title"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, t0 + 0.25);
+            tl.fromTo(c.querySelectorAll(".tile"), { y: 40, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)", stagger: BEAT / 2 }, t0 + 0.4);
+            tl.fromTo(c.querySelector(".cta"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, t0 + 0.4 + BEAT * 3.5);
+            tl.fromTo(c.querySelector(".credit"), { opacity: 0 }, { opacity: 0.7, duration: 0.4 }, t0 + 0.4 + BEAT * 4);
+            return;
+          }
+          if (i === 0) {
+            tl.fromTo(c.querySelector(".big"), { scale: 1 }, { scale: 1.04, duration: end - t0, ease: "none", transformOrigin: "left center" }, 0);
+            return;
+          }
+          const a = t0 + 0.12;
+          tl.fromTo(c.querySelector(".kicker"), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: "power2.out" }, a);
+          tl.fromTo(c.querySelector(".big"), { y: 70, scale: 0.92, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.5)", transformOrigin: "left center" }, a + 0.06);
+          const counter = counters[id];
+          if (counter) {
+            const box = { v: 0 };
+            tl.fromTo(box, { v: 0 }, { v: counter.value, duration: 1.1, ease: "power2.out", onUpdate: () => { counter.el.textContent = counter.fmt(box.v); } }, a + 0.06);
+          }
+          const sub = c.querySelector(".sub");
+          if (sub) tl.fromTo(sub, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, ease: "power2.out" }, a + 0.34);
+          const rows = c.querySelectorAll(".row, .rank");
+          if (rows.length) tl.fromTo(rows, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power2.out", stagger: 0.12 }, a + 0.5);
+          const bars = c.querySelectorAll(".row .bar");
+          if (bars.length) tl.fromTo(bars, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out", stagger: 0.12 }, a + 0.55);
+          const hist = c.querySelectorAll(".hist i");
+          if (hist.length) tl.fromTo(hist, { scaleY: 0 }, { scaleY: 1, duration: 0.45, ease: "power3.out", stagger: 0.025 }, a + 0.45);
+          const small = c.querySelector(".small");
+          if (small && small.innerHTML) tl.fromTo(small, { y: 24, opacity: 0 }, { y: 0, opacity: 0.82, duration: 0.36, ease: "power2.out" }, a + 0.62);
+        });
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>
