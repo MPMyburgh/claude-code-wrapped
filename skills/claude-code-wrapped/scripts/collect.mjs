@@ -19,6 +19,11 @@ const ROOT = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), 
 
 const IDLE_MS = 15 * 60 * 1000;
 const RUNNING_GAP_MS = 5 * 60 * 1000;
+// A sitting ends after an hour with no replies. Desktop app sessions stay open for weeks,
+// so a whole session is not one sitting.
+const SITTING_GAP_MS = 60 * 60 * 1000;
+// A month needs this many active days before its favourite model counts as a switch.
+const MIN_MONTH_DAYS = 7;
 const WAR_AND_PEACE_TOKENS = 780_000;
 
 const BUILTIN_TOOLS = new Set([
@@ -36,8 +41,11 @@ const BUILTIN_SKILLS = new Set([
   "code-review", "simplify", "security-review", "init", "loop", "schedule", "claude-api", "update-config",
   "keybindings-help", "fewer-permission-prompts", "run", "review", "plugin-authoring", "workflow-authoring",
   "claude-approvals", "dataviz", "pr-comments", "statusline", "insights",
-  "anthropic-skills:docx", "anthropic-skills:pdf", "anthropic-skills:pptx", "anthropic-skills:xlsx",
-  "anthropic-skills:skill-creator",
+  "artifact-design", "artifact-capabilities", "artifact-diagramming",
+  // Anthropic's skills from claude.ai, listed by name so that nothing private can slip through.
+  ...["docx", "pdf", "pptx", "xlsx", "skill-creator", "docs", "built-in-browser", "chrome-browser", "computer-use",
+    "google-workspace", "deep-research", "artifact-emulator", "consolidate-memory", "import-memory",
+    "explain-usage", "morning", "setup-claude"].map((n) => "anthropic-skills:" + n),
 ]);
 const SKIP_COMMANDS = new Set([
   "clear", "compact", "model", "config", "help", "exit", "quit", "resume", "status", "cost", "usage", "login",
@@ -167,7 +175,9 @@ function onAssistant(d, sess) {
 function countSkill(name) {
   const n = name.replace(/^\//, "").trim();
   if (!n || SKIP_COMMANDS.has(n)) return;
-  bump(skills, BUILTIN_SKILLS.has(n) ? n.replace(/^anthropic-skills:/, "") : "custom");
+  // Counted per skill, so different custom skills are not added up as one.
+  // The name stays inside this script: only a built-in name or "custom" is written out.
+  bump(skills, n);
 }
 
 function textOf(c) {
@@ -176,12 +186,18 @@ function textOf(c) {
   return "";
 }
 
-const HUMAN_SOURCES = new Set(["typed", "queued", "suggestion_accepted"]);
+// Where a session runs decides how the messages you type are tagged:
+// - In the terminal (entrypoint "cli"), they are "typed", "queued" or "suggestion_accepted".
+// - In the Claude desktop app and other apps built on the Agent SDK, they are "sdk",
+//   and messages the app adds by itself are "system".
+// - Headless runs (claude -p and SDK scripts, entrypoint "sdk-*") have no person typing.
+const TERMINAL_SOURCES = new Set(["typed", "queued", "suggestion_accepted"]);
 
 function isHumanPrompt(d, t) {
   if (d.isMeta || d.isSidechain) return false;
-  if (d.promptSource) return HUMAN_SOURCES.has(d.promptSource);
-  if (typeof d.entrypoint === "string" && d.entrypoint.startsWith("sdk")) return false;
+  const headless = typeof d.entrypoint === "string" && d.entrypoint.startsWith("sdk");
+  if (d.promptSource) return TERMINAL_SOURCES.has(d.promptSource) || (d.promptSource === "sdk" && !headless);
+  if (headless) return false;
   const s = t.trimStart();
   return s.length > 0 && !/^(<|\[Request interrupted|This session is being continued|Caveat:)/.test(s);
 }
@@ -230,6 +246,15 @@ async function readFile(file) {
 const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const monthKey = (t) => dayKey(t).slice(0, 7);
 const activeMs = (times) => { let s = 0; for (let i = 1; i < times.length; i++) { const g = times[i] - times[i - 1]; if (g <= IDLE_MS) s += g; } return s; };
+const longestSittingMs = (times) => {
+  let best = 0, cur = 0;
+  for (let i = 1; i < times.length; i++) {
+    const g = times[i] - times[i - 1];
+    if (g > SITTING_GAP_MS) cur = 0;
+    else if (g <= IDLE_MS) { cur += g; best = Math.max(best, cur); }
+  }
+  return best;
+};
 const top = (map) => [...map.entries()].sort((a, b) => b[1] - a[1]);
 
 async function main() {
@@ -285,7 +310,7 @@ async function main() {
 
   let sessionCount = 0, longest = 0, maxAgents = 0;
   for (const s of sessions.values()) {
-    if (s.mainTimes.length) { sessionCount++; s.mainTimes.sort((a, b) => a - b); longest = Math.max(longest, activeMs(s.mainTimes)); }
+    if (s.mainTimes.length) { sessionCount++; s.mainTimes.sort((a, b) => a - b); longest = Math.max(longest, longestSittingMs(s.mainTimes)); }
     maxAgents = Math.max(maxAgents, s.agents);
   }
   // A session counts as running from one reply to the next while they are at most RUNNING_GAP_MS apart.
@@ -321,12 +346,17 @@ async function main() {
 
   const modelShare = top(byModel).filter(([n]) => n !== "Other" || byModel.size === 1).slice(0, 4);
   const outSum = [...byModel.values()].reduce((a, b) => a + b, 0) || 1;
-  const timeline = [...monthModel.keys()].sort().map((mk) => ({ month: mk, model: top(monthModel.get(mk))[0][0] }));
+  const daysPerMonth = new Map();
+  for (const d of days) bump(daysPerMonth, d.slice(0, 7));
+  const timeline = [...monthModel.keys()].sort()
+    .filter((mk) => (daysPerMonth.get(mk) || 0) >= MIN_MONTH_DAYS)
+    .map((mk) => ({ month: mk, model: top(monthModel.get(mk))[0][0] }));
   const switches = timeline.filter((x, i) => i === 0 || x.model !== timeline[i - 1].model);
 
   const subagents = (tools.get("Agent") || 0) + workflowAgents;
   const topAgent = top(agentTypes)[0] || null;
-  const topSkill = top(skills)[0] || null;
+  const topSkillRaw = top(skills)[0] || null;
+  const topSkill = topSkillRaw && [BUILTIN_SKILLS.has(topSkillRaw[0]) ? topSkillRaw[0].replace(/^anthropic-skills:/, "") : "custom", topSkillRaw[1]];
   const toolRank = top(tools).filter(([n]) => n !== "Other tools").slice(0, 3);
   const hoursTotal = activeMs(allTimes) / 36e5;
   const peakHour = hour.indexOf(Math.max(...hour));

@@ -70,13 +70,15 @@ You can also run it without Claude: `node ~/.claude/skills/claude-code-wrapped/s
 ## Privacy
 
 - The script reads your session files in `~/.claude/projects` on your machine and writes only numbers, dates and a fixed list of safe labels: model names, built-in tool, agent and skill names, "MCP tools", "Other", and your builder type.
-- It never puts prompt text, file paths, project names, custom skill or agent names, or MCP server names into the video. A custom skill shows as "a skill you wrote yourself".
+- It never puts prompt text, file paths, project names, custom skill or agent names, or MCP server names into the video. A skill that isn't one of Anthropic's shows as "a custom skill".
 - The stats file is in `~/.cache/claude-code-wrapped/stats.json` if you want to check what went into the video.
 - HyperFrames' usage telemetry is switched off for the render.
 
 ## Good to know
 
-- Claude Code deletes session files older than 30 days by default, so your video may cover only your last month. To keep a full year for next time, add `"cleanupPeriodDays": 3650` to `~/.claude/settings.json`.
+- It counts sessions from both the terminal and the Claude desktop app. Headless runs (`claude -p` and SDK scripts) count towards tokens and Claudes at once, but not towards your days, streak or peak hour, because nobody typed them.
+- Claude Code deletes terminal session files older than 30 days by default, so your video may cover only your last month. To keep a full year for next time, add `"cleanupPeriodDays": 3650` to `~/.claude/settings.json`. Sessions from the Claude desktop app are kept until you delete them.
+- "Longest session" is your longest sitting: it ends after an hour with no replies, so a desktop chat you come back to over several weeks isn't counted as one marathon.
 - The price is an estimate at Anthropic's API list prices on the date in `scripts/prices.json`. Subscription plans cost less.
 - "Claudes at once" is the most sessions replying at the same moment, headless runs included. A session counts as running while its replies are less than 5 minutes apart.
 

@@ -328,8 +328,8 @@
 
         if (S.skill && S.skill.custom) {
           counters["c-skill"] = bigNumber("c-skill", S.skill.runs, int);
-          set("c-skill", ".sub", `${pl(S.skill.runs, "run", "runs")} of a skill you wrote yourself.`);
-          set("c-skill", ".small", "Homemade tools hit different.");
+          set("c-skill", ".sub", `${pl(S.skill.runs, "run", "runs")} of a custom skill.`);
+          set("c-skill", ".small", "Custom tools hit different.");
         } else if (S.skill) {
           bigText("c-skill", "/" + S.skill.name, 200);
           set("c-skill", ".sub", `<b>${int(S.skill.runs)}</b> ${pl(S.skill.runs, "run", "runs")}. Your most-used skill.`);
